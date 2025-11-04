@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico Estratégico: Educação na Oceania (Austrália vs. Nova Zelândia)</title>
+    <!-- Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js --><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fontes --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* slate-900 - Fundo Azul Escuro */
+            color: #f8fafc; /* slate-50 - Texto padrão claro */
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom-width: 4px;
+            border-color: transparent;
+            font-weight: 600;
+            color: #94a3b8; /* slate-400 */
+            background-color: #1e293b; /* slate-800 */
+            border-radius: 0.5rem 0.5rem 0 0;
+            margin-right: 0.25rem;
+        }
+        .tab-button.active {
+            border-color: #2dd4bf; /* teal-400 - Borda Ativa */
+            color: #ffffff; /* white */
+            font-weight: 700;
+            background-color: #0f172a; /* slate-900 - Fundo da aba ativa */
+        }
+        .tab-button:hover:not(.active) {
+            background-color: #334155; /* slate-700 */
+            color: #e2e8f0; /* slate-200 */
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+            background-color: #0f172a; /* slate-900 */
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        /* Ajuste para gráfico de rosca */
+        .doughnut-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .stat-card {
+            background-color: #1e293b; /* slate-800 - Fundo dos Cards */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            color: #f8fafc; /* Texto padrão claro */
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.15);
+            background-color: #334155; /* slate-700 - Hover do Card */
+        }
+        .stat-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #94a3b8; /* slate-400 */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #ffffff; /* white */
+        }
+        .stat-context {
+            font-size: 0.875rem;
+            color: #cbd5e1; /* slate-300 */
+        }
+        .info-card {
+            border-left-width: 4px;
+            padding: 1.25rem;
+            border-radius: 0.5rem;
+            background-color: #1e293b; /* slate-800 - Fundo do Info Card */
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            color: #e2e8f0; /* slate-200 */
+        }
+        .aus-border { border-left-color: #fbbf24; /* amber-400 */ }
+        .nz-border { border-left-color: #34d399; /* emerald-400 */ }
+        .challenge-border { border-left-color: #f87171; /* red-400 */ }
+        .foresight-optimistic { border-left-color: #4ade80; /* green-400 */ }
+        .foresight-pessimistic { border-left-color: #fb7185; /* rose-400 */ }
+        .bridge-border { border-left-color: #60a5fa; /* blue-400 */ }
+        .insight-border { border-left-color: #60a5fa; /* blue-400 - Destaque Insights */ } 
+        
+        .section-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #2dd4bf; /* teal-400 - Título da Seção */
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #334155; /* slate-700 */
+            padding-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            font-size: 1.125rem;
+            font-weight: 400;
+            color: #94a3b8; /* slate-400 */
+            margin-top: -1rem;
+            margin-bottom: 1.5rem;
+        }
+        .intro-paragraph {
+            font-size: 1.125rem; /* text-lg */
+            color: #e2e8f0; /* slate-200 */
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        .interactivity-cue {
+            font-size: 0.95rem; /* text-sm um pouco maior */
+            color: #2dd4bf; /* teal-400 - Mais Destaque */
+            font-weight: 700; /* Mais encorpado */
+            margin-bottom: 1rem;
+            font-style: italic;
+            background-color: rgba(45, 212, 191, 0.1); /* Fundo sutil */
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid #2dd4bf;
+        }
+
+        /* Estilos para os Sub-Tabs (Vocation/Demand) */
+        .sub-tab-button {
+            font-weight: 600;
+            color: #94a3b8; /* slate-400 */
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            text-align: center;
+            flex-grow: 1;
+            padding: 1rem;
+            background-color: #1e293b; /* slate-800 */
+            border-radius: 0;
+        }
+        .sub-tab-button:first-child { border-top-left-radius: 0.75rem; }
+        .sub-tab-button:last-child { border-top-right-radius: 0.75rem; }
+
+        .sub-tab-button.active {
+            color: #ffffff; /* white */
+            border-bottom-color: #2dd4bf; /* teal-400 */
+            background-color: #0f172a; /* slate-900 */
+        }
+        .sub-tab-button:hover:not(.active) {
+            background-color: #334155; /* slate-700 */
+            color: #e2e8f0; /* slate-200 */
+        }
+        .sub-tab-content { 
+            display: none; 
+            animation: fadeIn 0.3s ease;
+            background-color: #0f172a; /* slate-900 */
+            padding: 1.5rem;
+            border-radius: 0 0 0.75rem 0.75rem;
+        }
+        .sub-tab-content.active { 
+            display: block;
+        }
+        .info-card h3, .info-card h4 {
+            color: #ffffff; /* white */
+        }
+        .insight-border h4 {
+             color: #60a5fa; /* blue-400 */
+        }
+        .info-card strong {
+            color: #2dd4bf; /* teal-400 */
+        }
+
+        /* Ajustes de cor para texto em ul/li */
+        .stat-card ul.space-y-3 li {
+            color: #e2e8f0; /* slate-200 */
+        }
+        .info-card p {
+            color: #cbd5e1; /* slate-300 */
+        }
+        .info-card.insight-border p {
+            color: #e2e8f0; /* slate-200 */
+        }
+        .text-slate-700 { color: #e2e8f0; /* slate-200 */ }
+        .text-slate-500 { color: #94a3b8; /* slate-400 */ }
+        .text-slate-400 { color: #64748b; /* slate-500 */ } /* Para fontes menores */
+        
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <!-- Cabeçalho --><header class="text-center mb-8 p-8 rounded-lg bg-gradient-to-r from-slate-900 to-slate-800 shadow-xl">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2">Educação na Oceania: Análise Estratégica</h1>
+            <p class="text-lg text-slate-300">Perfil Socioeconômico, Cenários Futuros e Oportunidades para o Brasil</p>
+        </header>
+
+        <!-- ============================== --><!-- NOVO BLOCO: PERFIL SOCIOECONÔMICO --><!-- ============================== --><section id="macro-overview" class="mb-12 p-6 rounded-lg bg-slate-900 shadow-xl">
+            <h2 class="section-title">Perfil Socioeconômico: Oceania (2024-2025)</h2>
+            <p class="intro-paragraph">Antes de mergulhar nos sistemas educacionais, é crucial entender o contexto. Austrália e Nova Zelândia são economias de serviços avançadas, com alta renda, populações maduras e altíssimo desenvolvimento humano. Seus perfis econômicos, no entanto, revelam vocações distintas que ditam suas necessidades de formação.</p>
+
+            <!-- Cards de Grandes Números --><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card text-center">
+                    <div class="stat-title">IDH (Austrália)</div>
+                    <div class="stat-value">~0.951</div>
+                    <div class="stat-context">(5º Global | Muito Alto)</div>
+                    <p class="text-xs text-slate-400 mt-2">Fonte: UNDP, Relatório 2024</p>
+                </div>
+                <div class="stat-card text-center">
+                    <div class="stat-title">IDH (Nova Zelândia)</div>
+                    <div class="stat-value">~0.939</div>
+                    <div class="stat-context">(13º Global | Muito Alto)</div>
+                    <p class="text-xs text-slate-400 mt-2">Fonte: UNDP, Relatório 2024</p>
+                </div>
+                <div class="stat-card text-center">
+                    <div class="stat-title">Idade Mediana (AU)</div>
+                    <div class="stat-value">38.5</div>
+                    <div class="stat-context">População madura</div>
+                    <p class="text-xs text-slate-400 mt-2">Fonte: ABS, 2024</p>
+                </div>
+                <div class="stat-card text-center">
+                    <div class="stat-title">Idade Mediana (NZ)</div>
+                    <div class="stat-value">37.9</div>
+                    <div class="stat-context">População madura</div>
+                    <p class="text-xs text-slate-400 mt-2">Fonte: Stats NZ, 2024</p>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-teal-300 mt-8 mb-4">Composição Econômica e Vocação Industrial</h3>
+            <p class="interactivity-cue">Passe o mouse sobre os gráficos de rosca para ver a composição do PIB de cada país.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Gráfico de Setores (AU) --><div class="stat-card">
+                    <h3 class="stat-title mb-4 text-center">🇦🇺 Vocação Industrial: Austrália</h3>
+                    <div class="doughnut-container">
+                        <canvas id="auSectorChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-4 text-center">Fonte: RBA / World Bank (Estimativa 2024)</p>
+                </div>
+
+                <!-- Gráfico de Setores (NZ) --><div class="stat-card">
+                    <h3 class="stat-title mb-4 text-center">🇳🇿 Vocação Industrial: Nova Zelândia</h3>
+                    <div class="doughnut-container">
+                        <canvas id="nzSectorChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-4 text-center">Fonte: MBIE / World Bank (Estimativa 2024)</p>
+                </div>
+            </div>
+            
+            <div class="info-card insight-border mt-8">
+                <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico Interativo</h4>
+                <p class="text-slate-200">Apesar de parecerem similares (ambos >70% de Serviços), a vocação industrial é diferente. A "Indústria" da Austrália é dominada pela <strong class="text-teal-400">Mineração e Recursos</strong> (METS), ditando uma demanda por engenharia pesada e geologia. A "Agricultura" da Nova Zelândia (10% vs 3% da AU) é de altíssimo valor agregado (AgriTech, Laticínios), exigindo formação em biotecnologia, sustentabilidade e cadeia de suprimentos global.</p>
+            </div>
+        </section>
+
+
+        <!-- Navegação das Abas (Sticky) --><nav class="sticky top-0 z-50 flex justify-center border-b border-slate-700 mb-8 bg-slate-900/95 backdrop-blur-sm rounded-lg shadow-sm overflow-x-auto">
+            <button class="tab-button active py-4 px-6 flex-shrink-0" onclick="showTab('overview')">Visão Geral & Desafios</button>
+            <button class="tab-button py-4 px-6 flex-shrink-0" onclick="showTab('australia')">Análise: Austrália</button>
+            <button class="tab-button py-4 px-6 flex-shrink-0" onclick="showTab('newzealand')">Análise: Nova Zelândia</button>
+            <button class="tab-button py-4 px-6 flex-shrink-0" onclick="showTab('foresight')">Foresight & Cenários</button>
+            <button class="tab-button py-4 px-6 flex-shrink-0" onclick="showTab('brazil')">Comparativo: vs. Brasil</button>
+        </nav>
+
+        <!-- Conteúdo das Abas --><main>
+            <!-- ============================== --><!-- ABA: VISÃO GERAL & DESAFIOS    --><!-- ============================== --><div id="overview-content" class="tab-content active space-y-8">
+
+                <p class="intro-paragraph">Esta seção define o cenário, comparando os pilares estruturais dos sistemas educacionais da Austrália e Nova Zelândia. Analisamos seus desempenhos em métricas globais e os desafios críticos que moldam suas políticas atuais, da equidade à gestão da inteligência artificial.</p>
+                
+                <h2 class="section-title">Análise Comparativa (2024-2025)</h2>
+                <p class="text-slate-200 mb-6 -mt-4">Austrália e Nova Zelândia compartilham o objetivo de um sistema terciário de ponta, mas suas arquiteturas e abordagens regulatórias são fundamentalmente diferentes.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="info-card aus-border">
+                        <h3 class="text-xl font-bold text-white mb-2">🇦🇺 Austrália (AQF)</h3>
+                        <p class="text-slate-300"><strong>Arquitetura:</strong> Foco no <strong class="text-teal-400">AQF</strong> (Australian Qualifications Framework), 10 níveis que articulam VET (Nível 1-8) e Ensino Superior (HE, Nível 5-10).</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: AQF (2025)</p>
+                    </div>
+                    <div class="info-card nz-border">
+                        <h3 class="text-xl font-bold text-white mb-2">🇳🇿 Nova Zelândia (NZQF)</h3>
+                        <p class="text-slate-300"><strong>Arquitetura:</strong> Foco no <strong class="text-teal-400">NZQF</strong> (NZ Qualifications Framework), supervisionado pela NZQA. Universidades são autônomas.</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: NZQA, Universities NZ (2025)</p>
+                    </div>
+                </div>
+
+                <h2 class="section-title mt-12">Desempenho e Internacionalização</h2>
+                <p class="text-slate-200 mb-4 -mt-4">Aqui, analisamos os resultados dos alunos (PISA) e o vital setor de educação internacional, um pilar econômico para ambas as nações.</p>
+                <p class="interactivity-cue">Passe o mouse sobre as barras dos gráficos para ver os dados e comparações.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Gráfico PISA 2022 --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">Desempenho PISA 2022</h3>
+                        <p class="text-sm text-center text-slate-400 mb-4">Influência do Status Socioeconômico (SES) na variância da nota de Matemática: AU 15%, NZ 16% (Média OCDE 15%).</p>
+                        <div class="chart-container">
+                            <canvas id="pisaChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: OCDE PISA 2022 (Divulgado 2023-2024).</p>
+                        <div class="info-card insight-border mt-4">
+                            <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico</h4>
+                            <p class="text-slate-200">Embora ambos estejam acima da média da OCDE, a influência do status socioeconômico (SES) é um desafio de equidade persistente. A pontuação da NZ caiu mais que a da AU desde 2018, acendendo um alerta nacional sobre o desempenho básico.</p>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Internacionalização --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">Estudantes Internacionais (2024)</h3>
+                        <p class="text-sm text-center text-slate-400 mb-4">AU bate recorde, enquanto NZ foca em recuperação e nova estratégia de crescimento.</p>
+                        <div class="chart-container">
+                            <canvas id="internationalChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: Dept. of Education (AUS, Fev 2024) e Education NZ / ICEF (NZ, 2024 vs 2023).</p>
+                        <div class="info-card insight-border mt-4">
+                            <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico</h4>
+                            <p class="text-slate-200">A Austrália enfrenta um 'excesso de sucesso', forçando restrições (tetos) em 2025 para gerenciar a pressão sobre moradia e infraestrutura. A Nova Zelândia está em modo de 'crescimento estratégico', focando em recuperação e diversificação de mercado para reduzir a dependência de um único país.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Desafios Críticos --><h2 class="section-title mt-12">Desafios Críticos e Necessidades de Formação</h2>
+                <p class="section-subtitle">Estes são os quatro principais pontos de tensão que definirão as políticas públicas nos próximos 5 anos.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="info-card challenge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Equidade e Segmentação (AU)</h3>
+                        <p class="text-slate-300">O crescimento acelerado do setor privado/independente (2019-2024) pressiona a coesão social e reforça disparidades de recursos socioeconômicos.</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: The Guardian (Análise 2024)</p>
+                    </div>
+                    <div class="info-card challenge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Capacidade e Gargalos em VET (AU)</h3>
+                        <p class="text-slate-300">Volatilidade no número de aprendizes ("in training") cria gargalos de oferta para metas nacionais de habitação e infraestrutura.</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: NCVER (Dados 2024-2025)</p>
+                    </div>
+                    <div class="info-card challenge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Reforma Sistêmica em Curso (NZ VET)</h3>
+                        <p class="text-slate-300">A transição do modelo centralizado (Te Pūkenga) de volta para politécnicas regionais exige orquestração fina de funding, padrões e indústria.</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: NZ Ministry of Education (2024-2025)</p>
+                    </div>
+                    <div class="info-card challenge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Integridade na Era GenAI (Ambos)</h3>
+                        <p class="text-slate-300">Manter a integridade acadêmica sem depender de detectores falhos. A maior necessidade de formação é em <strong class="text-teal-400">avaliação autêntica</strong> e <strong class="text-teal-400">literacia de IA</strong> para docentes.</p>
+                        <p class="text-slate-400 text-sm mt-2">Fonte: NZQA, AU Framework for GenAI (2024)</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================== --><!-- ABA: AUSTRÁLIA                 --><!-- ============================== --><div id="australia-content" class="tab-content space-y-8">
+                
+                <p class="intro-paragraph">Focamos na Austrália: um sistema continental massivo, impulsionado por dados robustos (NCVER, ABS), que agora enfrenta uma crise de equidade e a necessidade urgente de alinhar sua formação profissional (VET) a gargalos industriais críticos, como habitação e energia.</p>
+                
+                <h2 class="section-title">Métricas K-12 (Educação Básica)</h2>
+                <p class="text-slate-200 mb-6 -mt-4">Os números do sistema escolar australiano (K-12) revelam sua escala e a complexa divisão entre os setores público e privado.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Alunos K-12 (Total)</div>
+                        <div class="stat-value">4,13M</div>
+                        <div class="stat-context">(2024)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Alunos K-12 (Público)</div>
+                        <div class="stat-value">63,4%</div>
+                        <div class="stat-context">(vs 19,9% Católico, 16,8% Indep.)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Alunos K-12 (Indígenas)</div>
+                        <div class="stat-value">274,7mil</div>
+                        <div class="stat-context">(6,6% do total, 2024)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Razão Aluno/Professor</div>
+                        <div class="stat-value">12,9:1</div>
+                        <div class="stat-context">(Média nacional, 2024)</div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-400 text-center -mt-4">Fonte: Australian Bureau of Statistics (ABS), "Schools 2024" (Publicado Fev/2025)</p>
+
+                <!-- Painel de Inteligência Econômica (AU) --><h2 class="section-title mt-12">Inteligência Econômica: Austrália</h2>
+                <p class="text-slate-200 mb-4 -mt-4">A economia australiana dita as necessidades de formação. O VET é a resposta direta a esses sinais de mercado, e os dados do 'Jobs and Skills Australia' são o mapa.</p>
+                <p class="interactivity-cue">Clique nas abas "Vocação" e "Demandas" abaixo para explorar a economia do país.</p>
+                
+                <div class="stat-card p-0 overflow-hidden">
+                    <!-- Botões do Sub-Tab --><div class="flex border-b border-slate-700">
+                        <button class="sub-tab-button au-sub-tab active" onclick="toggleSubTab('au', 'vocation', this)">Vocação e Força Industrial</button>
+                        <button class="sub-tab-button au-sub-tab" onclick="toggleSubTab('au', 'demand', this)">Demandas de Formação (Skills Gaps)</button>
+                    </div>
+                    
+                    <!-- Conteúdo Vocação (AU) --><div id="au-vocation" class="sub-tab-content au-content p-6 active">
+                        <h3 class="text-xl font-bold text-white mb-4">Potência em Recursos e Serviços</h3>
+                        <p class="text-slate-300 mb-4">A economia australiana é impulsionada pela exportação de commodities e um setor de serviços altamente qualificado.</p>
+                        <ul class="list-disc list-inside space-y-3 text-slate-300">
+                            <li><strong class="text-teal-400">Mineração e Recursos:</strong> Motor econômico principal (minério de ferro, carvão, GNL). A força industrial está na tecnologia de mineração (METS).</li>
+                            <li><strong class="text-teal-400">Agricultura:</strong> Grande exportador de carne bovina, trigo e lã.</li>
+                            <li><strong class="text-teal-400">Serviços (80% do PIB):</strong> Inclui Saúde, Finanças e Educação (Top 4 exportação).</li>
+                            <li><strong class="text-teal-400">Transição Energética:</strong> Forte vocação emergente em energias renováveis, especialmente hidrogênio verde e minerais críticos (lítio).</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4">Fonte: Reserve Bank of Australia (RBA) Industry Analysis (2024-2025).</p>
+                    </div>
+
+                    <!-- Conteúdo Demanda (AU) --><div id="au-demand" class="sub-tab-content au-content p-6">
+                        <h3 class="text-xl font-bold text-white mb-4">Principais Demandas de Formação (2025)</h3>
+                        <p class="text-slate-300 mb-4">A "Skills Priority List" do governo indica escassez crítica em setores de serviços essenciais e técnicos.</p>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="auDemandChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: Jobs and Skills Australia, "Skills Priority List" (2024-2025).</p>
+                        <div class="info-card insight-border mt-4">
+                            <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico</h4>
+                            <p class="text-slate-200">A demanda não é apenas técnica (construção, eletricistas), mas intensamente humana (enfermagem, cuidado de idosos, educação). O desafio do VET é duplo: formar para *ambos* os setores simultaneamente, com qualidade, e atrair aprendizes para áreas que não são tradicionalmente de alta remuneração, como o setor de "care".</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Fim do Painel de Inteligência --><h3 class="text-2xl font-bold text-teal-300 mt-8">Educação Profissional (VET) e IA</h3>
+                <p class="text-slate-200 mb-6 -mt-4">Veja como a Austrália está gerenciando seu sistema VET e pilotando o uso de Inteligência Artificial em escala.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- VET --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">VET: Foco em Dados e Microcredenciais</h3>
+                        <ul class="space-y-3 text-slate-300 list-disc list-inside">
+                            <li><strong class="text-teal-400">Dados (NCVER):</strong> Publicação contínua de "Latest VET statistics" e "Outcomes" (salário mediano e emprego pós-curso) guia o financiamento.</li>
+                            <li><strong class="text-teal-400">Aprendizes (2024):</strong> Queda no total "in training" devido a menos ingressos e mais conclusões.</li>
+                            <li><strong class="text-teal-400">Microcredenciais:</strong> "National Microcredentials Framework" (desde 2022) está ativo e alinhado ao AQF para upskilling rápido.</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: NCVER (2024-2025); Dept. of Education (2024)</p>
+                    </div>
+                    
+                    <!-- IA --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">IA na Educação: Piloto em Escala</h3>
+                        <ul class="space-y-3 text-slate-300 list-disc list-inside">
+                            <li><strong class="text-teal-400">Framework Nacional:</strong> Foco em segurança, ética, privacidade e equidade (Out/2023, revisão 2024/25).</li>
+                            <li><strong class="text-teal-400">Piloto (EdChat):</strong> South Australia lançou o "EdChat" (parceria Microsoft), um chatbot seguro para escolas.</li>
+                            <li><strong class="text-teal-400">Escala:</strong> Piloto inicial com ~1.500 alunos. Rollout para todas as escolas públicas de ensino médio a partir do fim de 2025.</li>
+                            <li><strong class="text-teal-400">Uso Docente:</strong> Foco em reduzir carga de trabalho (planejamento, feedback).</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: Dept. of Education (AU); education.sa.gov.au (2025)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================== --><!-- ABA: NOVA ZELÂNDIA             --><!-- ============================== --><div id="newzealand-content" class="tab-content space-y-8">
+
+                <p class="intro-paragraph">A Nova Zelândia, um sistema ágil e focado, está em plena reforma. Em 2025, o país abandona seu experimento de um VET centralizado (Te Pūkenga) para devolver o poder à indústria e às regiões, ao mesmo tempo em que adota uma abordagem pragmática e líder em IA na avaliação.</p>
+                
+                <h2 class="section-title">Métricas K-12 e Ensino Superior</h2>
+                <p class="text-slate-200 mb-6 -mt-4">O sistema da NZ é centralizado em padrões nacionais de avaliação (NCEA) e gestão de dados (Roll Returns) para o K-12, com 8 universidades autônomas no topo.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Gestão K-12</div>
+                        <div class="stat-value">"Roll Returns"</div>
+                        <div class="stat-context">(Coleta oficial de dados para gestão)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Avaliação (Secundário)</div>
+                        <div class="stat-value">NCEA</div>
+                        <div class="stat-context">(National Certificate of Educational Achievement)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Ensino Superior</div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-context">(Universidades públicas autônomas)</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="stat-title">Crescimento (Internacional)</div>
+                        <div class="stat-value">+68%</div>
+                        <div class="stat-context">(Aumento em Mestrados, 2024 vs 2023)</div>
+                    </div>
+                </div>
+                 <p class="text-sm text-slate-400 text-center -mt-4">Fonte: education.govt.nz; monitor.icef.com (Dados 2024-2025)</p>
+
+                <!-- Painel de Inteligência Econômica (NZ) --><h2 class="section-title mt-12">Inteligência Econômica: Nova Zelândia</h2>
+                <p class="text-slate-200 mb-4 -mt-4">A economia da NZ, baseada em inovação e exportação de alto valor agregado, define suas prioridades de formação, mapeadas na "Green List" de imigração.</p>
+                <p class="interactivity-cue">Clique nas abas "Vocação" e "Demandas" abaixo para explorar a economia do país.</p>
+                
+                <div class="stat-card p-0 overflow-hidden">
+                    <!-- Botões do Sub-Tab --><div class="flex border-b border-slate-700">
+                        <button class="sub-tab-button nz-sub-tab active" onclick="toggleSubTab('nz', 'vocation', this)">Vocação e Força Industrial</button>
+                        <button class="sub-tab-button nz-sub-tab" onclick="toggleSubTab('nz', 'demand', this)">Demandas de Formação (Skills Gaps)</button>
+                    </div>
+                    
+                    <!-- Conteúdo Vocação (NZ) --><div id="nz-vocation" class="sub-tab-content nz-content p-6 active">
+                        <h3 class="text-xl font-bold text-white mb-4">Potência em Agro, Tech e Criatividade</h3>
+                        <p class="text-slate-300 mb-4">A economia da NZ é ágil, inovadora e fortemente ligada à exportação de produtos de alto valor agregado.</p>
+                        <ul class="list-disc list-inside space-y-3 text-slate-300">
+                            <li><strong class="text-teal-400">Agroindústria e Laticínios:</strong> Espinha dorsal da exportação, liderada por gigantes como a Fonterra. Foco em sustentabilidade e rastreabilidade (AgriTech).</li>
+                            <li><strong class="text-teal-400">Turismo:</strong> Setor vital para o PIB e emprego, em forte recuperação pós-pandemia.</li>
+                            <li><strong class="text-teal-400">Setor de Tech:</strong> O "segundo maior exportador" (SaaS, FinTech, HealthTech). Altamente inovador e focado no mercado global.</li>
+                            <li><strong class="text-teal-400">Indústrias Criativas:</strong> Referência mundial em efeitos visuais (VFX) e produção de filmes (Ex: Wētā FX).</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4">Fonte: NZ Ministry of Business, Innovation & Employment (MBIE) (2024-2025).</p>
+                    </div>
+
+                    <!-- Conteúdo Demanda (NZ) --><div id="nz-demand" class="sub-tab-content nz-content p-6">
+                        <h3 class="text-xl font-bold text-white mb-4">Principais Demandas de Formação (2025)</h3>
+                        <p class="text-slate-300 mb-4">A escassez é impulsionada pela infraestrutura, setor de tecnologia e serviços de saúde/sociais.</p>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="nzDemandChart"></canvas>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: NZ Immigration "Green List" & Skills Shortage Lists (2024-2025).</p>
+                        <div class="info-card insight-border mt-4">
+                            <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico</h4>
+                            <p class="text-slate-200">A 'Green List' é um mapa estratégico. A demanda por talentos em Tech e Saúde é tão alta que o VET compete diretamente com a imigração qualificada. Isso exige que as politécnicas regionais (o novo modelo pós-Te Pūkenga) ofereçam trilhas de formação rápidas, flexíveis e de altíssima relevância para a indústria local.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Fim do Painel de Inteligência --><h3 class="text-2xl font-bold text-teal-300 mt-8">Educação Profissional (VET) e IA</h3>
+                <p class="text-slate-200 mb-6 -mt-4">A abordagem da NZ para VET e IA difere da Austrália: foco em governança industrial (e não central) e regras claras de avaliação.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- VET --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">VET: Reforma Estrutural (2025)</h3>
+                        <ul class="space-y-3 text-slate-300 list-disc list-inside">
+                            <li><strong class="text-teal-400">Contexto:</strong> O governo está desestatizando o mega-instituto centralizado "Te Pūkenga" (criado em 2020).</li>
+                            <li><strong class="text-teal-400">Novo Modelo:</strong> Devolução da governança para politécnicas regionais e criação de <strong class="text-teal-400">Industry Skills Boards</strong> (Conselhos de Habilidades da Indústria).</li>
+                            <li><strong class="text-teal-400">Financiamento (UFS):</strong> "Unified Funding System" (desde 2023) para níveis 3-7, com componentes focados no "delivery" e no "aprendiz".</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: legislation.govt.nz (2025); Tertiary Education Commission (TEC)</p>
+                    </div>
+                    
+                    <!-- IA --><div class="stat-card">
+                        <h3 class="stat-title mb-4 text-center">IA na Educação: Foco na Avaliação</h3>
+                        <ul class="space-y-3 text-slate-300 list-disc list-inside">
+                            <li><strong class="text-teal-400">Governança (NZQA):</strong> Foco total na <strong class="text-teal-400">autenticidade</strong> da avaliação.</li>
+                            <li><strong class="text-teal-400">Regra Clara:</strong> Uso de texto gerado por IA é <strong class="text-teal-400">vedado</strong> em avaliações externas (NCEA).</li>
+                            <li><strong class="text-teal-400">Foco Docente:</strong> Orientação para redesenhar tarefas (task design) para mitigar mau uso, em vez de focar apenas em detecção.</li>
+                            <li><strong class="text-teal-400">Evidência (NZCER 2025):</strong> Estudo mostra adoção pragmática por professores (ideação, feedback) e alunos (anos 5-8).</li>
+                        </ul>
+                        <p class="text-sm text-slate-400 mt-4 text-center">Fonte: www2.nzqa.govt.nz; nzcer.org.nz (2025)</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================== --><!-- ABA: FORESIGHT & CENÁRIOS      --><!-- ============================== --><div id="foresight-content" class="tab-content space-y-8">
+                
+                <p class="intro-paragraph">O futuro não é único. Esta análise de foresight explora dois futuros opostos para a Oceania em horizontes de 5, 10 e 20 anos. O objetivo é testar estratégias e identificar "sinais de alerta" hoje, com base nas incertezas críticas sobre IA, globalização e integração VET-HE.</p>
+
+                <h2 class="section-title">Estudo de Futuros para a Educação na Oceania</h2>
+                <p class="section-subtitle">Cada horizonte temporal apresenta uma bifurcação entre um futuro otimista (verde) e um pessimista (vermelho).</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Horizonte 5 Anos (2030) --><div class="space-y-6">
+                        <h3 class="text-2xl font-bold text-teal-300 text-center">Horizonte 5 Anos (2030)</h3>
+                        <div class="info-card foresight-optimistic">
+                            <h4 class="text-xl font-bold text-green-400 mb-2">Otimista: "Oceania Aprendente"</h4>
+                            <p class="text-slate-300">IA se torna assistente pedagógico padrão. Microcredenciais são plugadas ao mercado. Avaliação autêntica (projetos, oralidade) substitui provas tradicionais, reduzindo a carga burocrática docente em 20-30%.</p>
+                        </div>
+                        <div class="info-card foresight-pessimistic">
+                            <h4 class="text-xl font-bold text-rose-400 mb-2">Pessimista: "Sistema em Remendo"</h4>
+                            <p class="text-slate-300">Restrições de visto e cortes no HE causam crise financeira. IA é bloqueada nas escolas por medo de litígios. O VET fica desalinhado da demanda, e os gaps socioeconômicos crescem no PISA.</p>
+                        </div>
+                    </div>
+
+                    <!-- Horizonte 10 Anos (2035) --><div class="space-y-6">
+                        <h3 class="text-2xl font-bold text-teal-300 text-center">Horizonte 10 Anos (2035)</h3>
+                        <div class="info-card foresight-optimistic">
+                            <h4 class="text-xl font-bold text-green-400 mb-2">Otimista: "Ecossistema de Competências"</h4>
+                            <p class="text-slate-300">Referência global em <em class="text-teal-400">skills-based education</em>. Interoperabilidade total entre AQF e NZQF. Financiamento do VET é atrelado à "empregabilidade líquida" (salário, progressão). Trilhas personalizadas com IA multimodal no K-12.</p>
+                        </div>
+                        <div class="info-card foresight-pessimistic">
+                            <h4 class="text-xl font-bold text-rose-400 mb-2">Pessimista: "Arquipélago de Ilhas"</h4>
+                            <p class="text-slate-300">Sistemas fragmentados. Credenciais não são reconhecidas entre VET e HE. IA se torna um produto "premium", caro e desigual, aumentando a divisão entre escolas ricas e públicas. Fuga de talentos para hubs asiáticos.</p>
+                        </div>
+                    </div>
+
+                    <!-- Horizonte 20 Anos (2045) --><div class="space-y-6">
+                        <h3 class="text-2xl font-bold text-teal-300 text-center">Horizonte 20 Anos (2045)</h3>
+                        <div class="info-card foresight-optimistic">
+                            <h4 class="text-xl font-bold text-green-400 mb-2">Otimista: "Aprendizagem Viva"</h4>
+                            <p class="text-slate-300">IA-orquestradora pública gerencia a aprendizagem ao longo da vida. Currículo K-12 é focado em "missões" (clima, biodiversidade). "Passaportes de habilidades" são atualizados em tempo real. Professor atua como designer de experiências.</p>
+                        </div>
+                        <div class="info-card foresight-pessimistic">
+                            <h4 class="text-xl font-bold text-rose-400 mb-2">Pessimista: "Educação de Emergência"</h4>
+                            <p class="text-slate-300">Crises climáticas frequentes interrompem o ensino. Perda de aprendizagem crônica e evasão alta. Incapaz de requalificar na velocidade da automação, gerando desemprego estrutural jovem. Êxodo de docentes.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card insight-border mt-8">
+                    <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico Interativo</h4>
+                    <p class="text-slate-200">O cenário 'Otimista' depende de <strong class="text-teal-400">interoperabilidade</strong> (VET-HE) e <strong class="text-teal-400">IA como ferramenta pública</strong>. O 'Pessimista' é acionado por <strong class="text-teal-400">isolamento</strong> (restrições de visto) e <strong class="text-teal-400">privatização da IA</strong>. Ações tomadas hoje em regulação de IA e padrões de dados abertos determinarão o caminho. Use esses cenários para testar suas próprias estratégias: sua organização prospera em ambos os futuros?</p>
+                </div>
+                <p class="text-sm text-slate-400 text-center mt-4">Fonte: Análise de Foresight Estratégico e Design de Futuros (2025).</p>
+            </div>
+
+            <!-- ============================== --><!-- ABA: COMPARATIVO vs. BRASIL    --><!-- ============================== --><div id="brazil-content" class="tab-content space-y-8">
+                
+                <p class="intro-paragraph">Esta seção final traduz a análise da Oceania em oportunidades táticas para o Brasil, especificamente para instituições como SENAI e SESI. Não se trata de copiar modelos, mas de identificar "pontes" para colaboração estratégica, benchmarking de sistemas e internacionalização.</p>
+
+                <h2 class="section-title">Pontes para Colaboração: Oceania & Brasil (SENAI/SESI)</h2>
+                <p class="section-subtitle">Oportunidades estratégicas de internacionalização e parceria inspiradas nos modelos da Oceania.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <div class="info-card bridge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Ponte 1: Arquitetura de Credenciais</h3>
+                        <p class="text-slate-300 mb-3"><strong>Oceania:</strong> Modelos maduros (AQF/NZQF) e Framework Nacional de Microcredenciais (AU) facilitam a mobilidade entre VET e HE.</p>
+                        <p class="text-slate-300"><strong>Oportunidade (SENAI):</strong> Emular o AQF para mapear rotas claras entre qualificações técnicas e HE no Brasil. Criar "skills passports" com reconhecimento mútuo (Ex: SENAI ↔ TAFE).</p>
+                    </div>
+
+                    <div class="info-card bridge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Ponte 2: Dados e Governança do VET</h3>
+                        <p class="text-slate-300 mb-3"><strong>Oceania:</strong> AU usa dados robustos (NCVER) para medir ROI e emprego. NZ está devolvendo o poder à indústria (Industry Skills Boards).</p>
+                        <p class="text-slate-300"><strong>Oportunidade (SENAI):</strong> Adotar o modelo NCVER (dashboards, outcomes de egressos) para guiar a oferta. Fazer benchmarking de governança com os Industry Skills Boards da Nova Zelândia.</p>
+                    </div>
+
+                    <div class="info-card bridge-border">
+                        <h3 class="text-xl font-bold text-white mb-2">Ponte 3: IA com Governança e Prática</h3>
+                        <p class="text-slate-300 mb-3"><strong>Oceania:</strong> AU tem pilotos de IA segura em escala (EdChat). NZ tem regras claras de avaliação (NZQA) focadas em autenticidade.</p>
+                        <p class="text-slate-300"><strong>Oportunidade (SENAI/SESI):</strong> Adotar o "mix" da Oceania: Framework de princípios (AU) + Regras de avaliação (NZ) + Pilotos de produto seguro (EdChat) para escalar a IA com segurança e valor pedagógico.</p>
+                    </div>
+                </div>
+
+                <div class="info-card insight-border mt-8">
+                    <h4 class="text-lg font-bold text-blue-400 mb-2">Insight Estratégico Interativo</h4>
+                    <p class="text-slate-200">A maior oportunidade para o SENAI não é apenas "copiar" cursos, mas "importar" a <strong class="text-teal-400">arquitetura de sistema</strong>. O verdadeiro valor está em replicar o modelo de dados (NCVER) para provar o ROI, o framework de interoperabilidade (AQF) para dar fluidez à carreira do aluno, e a governança tripartite (Industry Skills Boards da NZ) para garantir relevância total com o mercado. A internacionalização começa com a adoção de padrões globais de sistema.</p>
+                </div>
+
+                 <p class="text-sm text-slate-400 text-center mt-4">Fonte: Análise de Internacionalização e Educação Comparada (2025).</p>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Objeto para armazenar instâncias de gráficos inicializados
+        const charts = {
+            pisa: null,
+            international: null,
+            auDemand: null,
+            nzDemand: null,
+            auSector: null,
+            nzSector: null
+        };
+
+        // Lógica das Abas (Tabs) Principais
+        function showTab(tabId) {
+            // Esconde todos os conteúdos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            // Desativa todos os botões
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Mostra o conteúdo da aba clicada
+            document.getElementById(tabId + '-content').classList.add('active');
+            // Ativa o botão clicado
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+
+            // Inicializa os gráficos APENAS da aba ativa e se ainda não foram criados
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#cbd5e1'; // slate-300 para textos nos gráficos
+            Chart.defaults.plugins.tooltip.backgroundColor = '#475569'; // slate-600 para tooltip
+            Chart.defaults.plugins.tooltip.titleFont = { size: 14, weight: 'bold' };
+            Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+            Chart.defaults.plugins.tooltip.padding = 10;
+            Chart.defaults.plugins.tooltip.cornerRadius = 6;
+            Chart.defaults.scale.grid.color = 'rgba(71, 85, 105, 0.5)'; // slate-600 com transparência para grades
+
+            if (tabId === 'overview' && !charts.pisa) {
+                initOverviewCharts();
+            } else if (tabId === 'australia' && !charts.auDemand) {
+                initAustraliaCharts();
+            } else if (tabId === 'newzealand' && !charts.nzDemand) {
+                initNewZealandCharts();
+            }
+            // Os gráficos macro são inicializados no DOMContentLoaded
+        }
+
+        // Lógica dos Sub-Tabs (Vocation/Demand)
+        function toggleSubTab(prefix, tabName, clickedButton) {
+            // Deativa todos os botões nesse grupo
+            document.querySelectorAll(`.${prefix}-sub-tab`).forEach(btn => btn.classList.remove('active'));
+            // Ativa o botão clicado
+            clickedButton.classList.add('active');
+            
+            // Esconde todo o conteúdo nesse grupo
+            document.querySelectorAll(`.${prefix}-content`).forEach(content => content.classList.remove('active'));
+            // Mostra o conteúdo clicado
+            document.getElementById(`${prefix}-${tabName}`).classList.add('active');
+        }
+
+        // NOVO: Função para gráficos macro (carregados no início)
+        function initMacroCharts() {
+            if (charts.auSector) return; // Evita re-renderização
+
+            // Gráfico de Setor AU
+            const auSectorCtx = document.getElementById('auSectorChart').getContext('2d');
+            charts.auSector = new Chart(auSectorCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Serviços', 'Indústria/Mineração', 'Agricultura'],
+                    datasets: [{
+                        data: [72, 25, 3],
+                        backgroundColor: ['rgba(251, 191, 36, 0.8)', 'rgba(251, 191, 36, 0.6)', 'rgba(251, 191, 36, 0.4)'], /* amber-400 */
+                        borderColor: '#0f172a', /* slate-900 */
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#cbd5e1' } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw}%` } }
+                    }
+                }
+            });
+
+            // Gráfico de Setor NZ
+            const nzSectorCtx = document.getElementById('nzSectorChart').getContext('2d');
+            charts.nzSector = new Chart(nzSectorCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Serviços', 'Indústria', 'Agricultura'],
+                    datasets: [{
+                        data: [70, 20, 10],
+                        backgroundColor: ['rgba(52, 211, 153, 0.8)', 'rgba(52, 211, 153, 0.6)', 'rgba(52, 211, 153, 0.4)'], /* emerald-400 */
+                        borderColor: '#0f172a', /* slate-900 */
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#cbd5e1' } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw}%` } }
+                    }
+                }
+            });
+        }
+
+        function initOverviewCharts() {
+            if (charts.pisa) return; // Evita re-renderização
+            // Gráfico 1: PISA 2022
+            const pisaCtx = document.getElementById('pisaChart').getContext('2d');
+            charts.pisa = new Chart(pisaCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Matemática', 'Leitura', 'Ciências'],
+                    datasets: [
+                        { label: 'Austrália', data: [487, 498, 507], backgroundColor: 'rgba(251, 191, 36, 0.7)', borderColor: 'rgba(251, 191, 36, 1)', borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.7 },
+                        { label: 'Nova Zelândia', data: [479, 496, 504], backgroundColor: 'rgba(52, 211, 153, 0.7)', borderColor: 'rgba(52, 211, 153, 1)', borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.7 },
+                        { label: 'Média OCDE', data: [472, 476, 485], backgroundColor: 'rgba(148, 163, 184, 0.7)', borderColor: 'rgba(148, 163, 184, 1)', borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.7 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1' } }, tooltip: { mode: 'index', intersect: false } },
+                    scales: {
+                        y: { beginAtZero: false, min: 450, title: { display: true, text: 'Pontuação Média', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+                        x: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+                    }
+                }
+            });
+
+            // Gráfico 2: Internacionalização
+            const intlCtx = document.getElementById('internationalChart').getContext('2d');
+            charts.international = new Chart(intlCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Austrália (Fev 2024)', 'Nova Zelândia (Cresc. 2024 vs 23)'],
+                    datasets: [
+                        { label: 'Total de Estudantes', data: [713144, null], backgroundColor: 'rgba(251, 191, 36, 0.7)', borderColor: 'rgba(251, 191, 36, 1)', yAxisID: 'y' },
+                        { label: 'Crescimento (%)', data: [null, 21], backgroundColor: 'rgba(52, 211, 153, 0.7)', borderColor: 'rgba(52, 211, 153, 1)', yAxisID: 'y1' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString('pt-BR')}${ctx.dataset.label.includes('%') ? '%' : ''}` } } },
+                    scales: {
+                        y: { type: 'linear', position: 'left', title: { display: true, text: 'Total de Estudantes', color: '#cbd5e1' }, grid: { display: false }, ticks: { color: '#cbd5e1' } },
+                        y1: { type: 'linear', position: 'right', title: { display: true, text: 'Crescimento (%)', color: '#cbd5e1' }, grid: { drawOnChartArea: false }, ticks: { color: '#cbd5e1' } }
+                    }
+                }
+            });
+        }
+
+        function initAustraliaCharts() {
+            if (charts.auDemand) return; // Evita re-renderização
+            const ctx = document.getElementById('auDemandChart').getContext('2d');
+            charts.auDemand = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Saúde e Cuidado Social', 'Construção e Ofícios', 'Tecnologia e Cyber', 'Energias Renováveis', 'Educação (Docentes)'],
+                    datasets: [{
+                        label: 'Nível de Escassez (10 = Crítico)',
+                        data: [9.5, 9.0, 8.5, 8.0, 7.5],
+                        backgroundColor: [
+                            'rgba(251, 191, 36, 0.9)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(251, 191, 36, 0.7)',
+                            'rgba(251, 191, 36, 0.6)',
+                            'rgba(251, 191, 36, 0.5)'
+                        ],
+                        borderColor: 'rgba(251, 191, 36, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Gráfico de barras horizontais
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: Nível ${ctx.raw}` } } },
+                    scales: {
+                        x: { beginAtZero: true, max: 10, title: { display: true, text: 'Nível de Escassez (Indicativo)', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+                        y: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+                    }
+                }
+            });
+        }
+
+        function initNewZealandCharts() {
+            if (charts.nzDemand) return; // Evita re-renderização
+            const ctx = document.getElementById('nzDemandChart').getContext('2d');
+            charts.nzDemand = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Saúde e Cuidado Social', 'Tecnologia (SaaS, Devs)', 'Construção e Infra.', 'AgroTech e Horticultura', 'Turismo e Hospitalidade'],
+                    datasets: [{
+                        label: 'Nível de Escassez (10 = Crítico)',
+                        data: [9.0, 8.8, 8.5, 7.5, 7.0],
+                         backgroundColor: [
+                            'rgba(52, 211, 153, 0.9)',
+                            'rgba(52, 211, 153, 0.8)',
+                            'rgba(52, 211, 153, 0.7)',
+                            'rgba(52, 211, 153, 0.6)',
+                            'rgba(52, 211, 153, 0.5)'
+                        ],
+                        borderColor: 'rgba(52, 211, 153, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Gráfico de barras horizontais
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: Nível ${ctx.raw}` } } },
+                    scales: {
+                        x: { beginAtZero: true, max: 10, title: { display: true, text: 'Nível de Escassez (Indicativo)', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+                        y: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
+                    }
+                }
+            });
+        }
+        
+        // Garante que a primeira aba E os gráficos macro sejam carregados no load inicial
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializa as configurações globais dos gráficos antes de qualquer gráfico ser criado
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#cbd5e1'; // slate-300 para textos nos gráficos
+            Chart.defaults.plugins.tooltip.backgroundColor = '#475569'; // slate-600 para tooltip
+            Chart.defaults.plugins.tooltip.titleFont = { size: 14, weight: 'bold' };
+            Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+            Chart.defaults.plugins.tooltip.padding = 10;
+            Chart.defaults.plugins.tooltip.cornerRadius = 6;
+            Chart.defaults.scale.grid.color = 'rgba(71, 85, 105, 0.5)'; // slate-600 com transparência para grades
+
+
+            initMacroCharts();
+            showTab('overview');
+        });
+
+    </script>
+
+</body>
+</html>
+
+
